@@ -25,10 +25,6 @@ def dashboard():
     
     for offering in offerings:
         course = offering.course
-        active_enrollments = Enrollment.query.filter_by(
-            offering_id=offering.id, 
-            status='active'
-        ).count()
         
         course_list.append({
             'offering_id': offering.id,
@@ -40,9 +36,9 @@ def dashboard():
             'classroom': offering.classroom,
             'time_slot': offering.time_slot,
             'max_students': offering.max_students,
-            'current_students': active_enrollments
+            'current_students': offering.current_students
         })
-        total_students += active_enrollments
+        total_students += offering.current_students
     
     return render_template('teacher/dashboard.html',
                            teacher_info=teacher_info,
@@ -68,10 +64,6 @@ def courses():
     course_list = []
     for offering in offerings:
         course = offering.course
-        active_enrollments = Enrollment.query.filter_by(
-            offering_id=offering.id, 
-            status='active'
-        ).count()
         
         course_list.append({
             'offering_id': offering.id,
@@ -83,7 +75,7 @@ def courses():
             'classroom': offering.classroom,
             'time_slot': offering.time_slot,
             'max_students': offering.max_students,
-            'current_students': active_enrollments
+            'current_students': offering.current_students
         })
     
     return render_template('teacher/courses.html',
@@ -153,34 +145,41 @@ def add_course():
         if not course_id or not semester:
             flash('请填写必填项', 'danger')
         else:
-            course = Course.query.get(course_id)
-            if not course:
-                flash('课程不存在', 'danger')
-            else:
-                existing = CourseOffering.query.filter_by(
-                    course_id=course_id,
-                    teacher_id=teacher_info.id,
-                    semester=semester
-                ).first()
-                
-                if existing:
-                    flash('您在该学期已开设此课程', 'warning')
+            try:
+                max_students_int = int(max_students)
+                if max_students_int < 1:
+                    flash('最大选课人数必须大于0', 'danger')
                 else:
-                    new_offering = CourseOffering(
-                        course_id=course_id,
-                        teacher_id=teacher_info.id,
-                        semester=semester,
-                        max_students=int(max_students),
-                        current_students=0,
-                        classroom=classroom,
-                        time_slot=time_slot
-                    )
-                    
-                    db.session.add(new_offering)
-                    db.session.commit()
-                    
-                    flash(f'成功开设课程：{course.course_name}', 'success')
-                    return redirect(url_for('teacher.courses'))
+                    course = Course.query.get(course_id)
+                    if not course:
+                        flash('课程不存在', 'danger')
+                    else:
+                        existing = CourseOffering.query.filter_by(
+                            course_id=course_id,
+                            teacher_id=teacher_info.id,
+                            semester=semester
+                        ).first()
+                        
+                        if existing:
+                            flash('您在该学期已开设此课程', 'warning')
+                        else:
+                            new_offering = CourseOffering(
+                                course_id=course_id,
+                                teacher_id=teacher_info.id,
+                                semester=semester,
+                                max_students=max_students_int,
+                                current_students=0,
+                                classroom=classroom,
+                                time_slot=time_slot
+                            )
+                            
+                            db.session.add(new_offering)
+                            db.session.commit()
+                            
+                            flash(f'成功开设课程：{course.course_name}', 'success')
+                            return redirect(url_for('teacher.courses'))
+            except ValueError:
+                flash('最大选课人数必须是有效的数字', 'danger')
     
     return render_template('teacher/add_course.html', courses=all_courses)
 
@@ -205,16 +204,34 @@ def edit_course(offering_id):
         classroom = request.form.get('classroom')
         time_slot = request.form.get('time_slot')
         
-        if max_students:
-            offering.max_students = int(max_students)
-        if classroom:
-            offering.classroom = classroom
-        if time_slot:
-            offering.time_slot = time_slot
-        
-        db.session.commit()
-        flash('课程信息更新成功', 'success')
-        return redirect(url_for('teacher.courses'))
+        try:
+            if max_students:
+                max_students_int = int(max_students)
+                if max_students_int < 1:
+                    flash('最大选课人数必须大于0', 'danger')
+                elif max_students_int < offering.current_students:
+                    flash(f'最大选课人数不能小于当前已选人数 ({offering.current_students}人)', 'danger')
+                else:
+                    offering.max_students = max_students_int
+                    if classroom:
+                        offering.classroom = classroom
+                    if time_slot:
+                        offering.time_slot = time_slot
+                    
+                    db.session.commit()
+                    flash('课程信息更新成功', 'success')
+                    return redirect(url_for('teacher.courses'))
+            else:
+                if classroom:
+                    offering.classroom = classroom
+                if time_slot:
+                    offering.time_slot = time_slot
+                
+                db.session.commit()
+                flash('课程信息更新成功', 'success')
+                return redirect(url_for('teacher.courses'))
+        except ValueError:
+            flash('最大选课人数必须是有效的数字', 'danger')
     
     return render_template('teacher/edit_course.html',
                            offering=offering,
@@ -234,13 +251,10 @@ def delete_course(offering_id):
         flash('您没有权限删除此课程', 'danger')
         return redirect(url_for('teacher.courses'))
     
-    active_enrollments = Enrollment.query.filter_by(
-        offering_id=offering_id, 
-        status='active'
-    ).count()
+    all_enrollments = Enrollment.query.filter_by(offering_id=offering_id).count()
     
-    if active_enrollments > 0:
-        flash('该课程已有学生选课，无法删除', 'danger')
+    if all_enrollments > 0:
+        flash('该课程存在选课记录（包括已退选），无法删除。建议先清理相关数据。', 'danger')
         return redirect(url_for('teacher.courses'))
     
     course_name = offering.course.course_name
