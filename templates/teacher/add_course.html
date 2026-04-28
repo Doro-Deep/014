@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}添加课程 - 大学生选课管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>添加课程</h1>
+    <p>开设新的课程供学生选修</p>
+</div>
+
+<div class="card" style="max-width: 800px;">
+    <form method="POST" action="{{ url_for('teacher.add_course') }}">
+        <div class="form-group">
+            <label for="course_id">选择课程 <span style="color: red;">*</span></label>
+            <select id="course_id" name="course_id" required>
+                <option value="">请选择课程</option>
+                {% for course in courses %}
+                <option value="{{ course.id }}">{{ course.course_code }} - {{ course.course_name }} ({{ course.credits }}学分)</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="semester">学期 <span style="color: red;">*</span></label>
+                <select id="semester" name="semester" required>
+                    <option value="">请选择学期</option>
+                    <option value="2024-2025-1">2024-2025学年第一学期</option>
+                    <option value="2024-2025-2">2024-2025学年第二学期</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="max_students">最大选课人数</label>
+                <input type="number" id="max_students" name="max_students" value="50" min="1" max="200">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="classroom">教室</label>
+            <input type="text" id="classroom" name="classroom" placeholder="例如：教学楼A101">
+        </div>
+        
+        <div class="form-group">
+            <label for="time_slot">上课时间</label>
+            <input type="text" id="time_slot" name="time_slot" placeholder="例如：周一第1-2节,周三第3-4节">
+            <small style="color: #666;">格式说明：星期+第X-Y节，多个时间段用逗号分隔</small>
+        </div>
+        
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">确认添加</button>
+            <a href="{{ url_for('teacher.courses') }}" class="btn btn-secondary">取消</a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>上课时间格式说明</h2>
+    </div>
+    <div style="color: #666; line-height: 1.8;">
+        <p><strong>时间格式示例：</strong></p>
+        <ul style="padding-left: 20px;">
+            <li>单节课：<code>周一第1-2节</code></li>
+            <li>多节课：<code>周一第1-2节,周三第3-4节</code></li>
+            <li>完整示例：<code>周一第1-2节,周三第3-4节,周五第5-6节</code></li>
+        </ul>
+        <p><strong>时间节次对应：</strong></p>
+        <ul style="padding-left: 20px;">
+            <li>第1-2节：08:00 - 09:40</li>
+            <li>第3-4节：10:00 - 11:40</li>
+            <li>第5-6节：14:00 - 15:40</li>
+            <li>第7-8节：16:00 - 17:40</li>
+            <li>第9-10节：19:00 - 20:40</li>
+            <li>第11-12节：21:00 - 22:40</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

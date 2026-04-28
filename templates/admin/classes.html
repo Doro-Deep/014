@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}班级管理 - 大学生选课管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>班级管理</h1>
+    <p>管理系统中的班级信息</p>
+</div>
+
+{% if classes %}
+<div class="card">
+    <div class="card-header">
+        <h2>班级列表 ({{ classes|length }}个)</h2>
+        <a href="{{ url_for('admin.add_class') }}" class="btn btn-primary btn-sm">添加班级</a>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>班级代码</th>
+                    <th>班级名称</th>
+                    <th>所属专业</th>
+                    <th>年级</th>
+                    <th>学生数量</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cls in classes %}
+                <tr>
+                    <td>{{ cls.class_code }}</td>
+                    <td>{{ cls.class_name }}</td>
+                    <td>{{ cls.major_name }}</td>
+                    <td>{{ cls.grade }}</td>
+                    <td>{{ cls.student_count }}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{{ url_for('admin.edit_class', class_id=cls.id) }}" class="btn btn-sm btn-secondary">编辑</a>
+                            {% if cls.student_count == 0 %}
+                            <form method="POST" action="{{ url_for('admin.delete_class', class_id=cls.id) }}" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('确定要删除这个班级吗？')">删除</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <h3>暂无班级信息</h3>
+        <p>系统中还没有添加任何班级，快去<a href="{{ url_for('admin.add_class') }}">添加班级</a>吧！</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

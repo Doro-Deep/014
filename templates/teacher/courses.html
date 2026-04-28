@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}我的课程 - 大学生选课管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>我的课程</h1>
+    <p>查看和管理您开设的课程</p>
+</div>
+
+<div class="filter-form">
+    <form method="GET" action="{{ url_for('teacher.courses') }}">
+        <div class="form-group">
+            <label>学期</label>
+            <select name="semester" onchange="this.form.submit()">
+                <option value="2024-2025-1" {% if current_semester == '2024-2025-1' %}selected{% endif %}>2024-2025学年第一学期</option>
+                <option value="2024-2025-2" {% if current_semester == '2024-2025-2' %}selected{% endif %}>2024-2025学年第二学期</option>
+            </select>
+        </div>
+    </form>
+</div>
+
+{% if courses %}
+<div class="card">
+    <div class="card-header">
+        <h2>开设课程列表 ({{ courses|length }}门)</h2>
+        <a href="{{ url_for('teacher.add_course') }}" class="btn btn-primary btn-sm">添加课程</a>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>课程代码</th>
+                    <th>课程名称</th>
+                    <th>学分</th>
+                    <th>学时</th>
+                    <th>学期</th>
+                    <th>上课时间</th>
+                    <th>教室</th>
+                    <th>选课人数</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                <tr>
+                    <td>{{ course.course_code }}</td>
+                    <td>{{ course.course_name }}</td>
+                    <td>{{ course.credits }}</td>
+                    <td>{{ course.hours }}</td>
+                    <td>{{ course.semester }}</td>
+                    <td>{{ course.time_slot }}</td>
+                    <td>{{ course.classroom }}</td>
+                    <td>
+                        {% if course.current_students >= course.max_students %}
+                        <span class="badge badge-danger">{{ course.current_students }}/{{ course.max_students }}</span>
+                        {% else %}
+                        <span class="badge badge-success">{{ course.current_students }}/{{ course.max_students }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{{ url_for('teacher.course_students', offering_id=course.offering_id) }}" class="btn btn-sm btn-info">学生名单</a>
+                            <a href="{{ url_for('teacher.edit_course', offering_id=course.offering_id) }}" class="btn btn-sm btn-secondary">编辑</a>
+                            {% if course.current_students == 0 %}
+                            <form method="POST" action="{{ url_for('teacher.delete_course', offering_id=course.offering_id) }}" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('确定要删除这门课程吗？')">删除</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <h3>暂无开课记录</h3>
+        <p>您还没有开设任何课程，快去<a href="{{ url_for('teacher.add_course') }}">添加课程</a>吧！</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

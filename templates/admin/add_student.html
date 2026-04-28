@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}添加学生 - 大学生选课管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>添加学生</h1>
+    <p>添加新的学生信息</p>
+</div>
+
+<div class="card" style="max-width: 800px;">
+    <form method="POST" action="{{ url_for('admin.add_student') }}">
+        <div class="card-header" style="margin: -25px -25px 25px -25px; padding: 15px 25px; background: #f8f9fa; border-bottom: 1px solid #eee;">
+            <h3 style="margin: 0; font-size: 1rem;">账号信息</h3>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="username">用户名 <span style="color: red;">*</span></label>
+                <input type="text" id="username" name="username" required placeholder="例如：student1">
+            </div>
+            <div class="form-group">
+                <label for="password">密码 <span style="color: red;">*</span></label>
+                <input type="password" id="password" name="password" required placeholder="请输入密码（至少6位）">
+            </div>
+            <div class="form-group">
+                <label for="name">姓名 <span style="color: red;">*</span></label>
+                <input type="text" id="name" name="name" required placeholder="例如：张三">
+            </div>
+        </div>
+        
+        <div class="card-header" style="margin: 25px -25px 25px -25px; padding: 15px 25px; background: #f8f9fa; border-bottom: 1px solid #eee;">
+            <h3 style="margin: 0; font-size: 1rem;">学生信息</h3>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="student_id">学号 <span style="color: red;">*</span></label>
+                <input type="text" id="student_id" name="student_id" required placeholder="例如：S2021001">
+            </div>
+            <div class="form-group">
+                <label for="class_id">班级 <span style="color: red;">*</span></label>
+                <select id="class_id" name="class_id" required>
+                    <option value="">请选择班级</option>
+                    {% for cls in classes %}
+                    <option value="{{ cls.id }}">{{ cls.class_code }} - {{ cls.class_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="gender">性别 <span style="color: red;">*</span></label>
+                <select id="gender" name="gender" required>
+                    <option value="">请选择性别</option>
+                    <option value="男">男</option>
+                    <option value="女">女</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="phone">电话</label>
+                <input type="text" id="phone" name="phone" placeholder="例如：13800138000">
+            </div>
+            <div class="form-group">
+                <label for="email">邮箱</label>
+                <input type="email" id="email" name="email" placeholder="例如：student@university.edu">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">确认添加</button>
+            <a href="{{ url_for('admin.students') }}" class="btn btn-secondary">取消</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

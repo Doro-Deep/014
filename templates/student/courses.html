@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}课程列表 - 大学生选课管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>课程列表</h1>
+    <p>浏览可选课程并进行选课</p>
+</div>
+
+<div class="filter-form">
+    <form method="GET" action="{{ url_for('student.courses') }}">
+        <div class="form-group">
+            <label>学期</label>
+            <select name="semester" onchange="this.form.submit()">
+                <option value="2024-2025-1" {% if current_semester == '2024-2025-1' %}selected{% endif %}>2024-2025学年第一学期</option>
+                <option value="2024-2025-2" {% if current_semester == '2024-2025-2' %}selected{% endif %}>2024-2025学年第二学期</option>
+            </select>
+        </div>
+    </form>
+</div>
+
+{% if courses %}
+<div class="card">
+    <div class="card-header">
+        <h2>可选课程 ({{ courses|length }}门)</h2>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>课程代码</th>
+                    <th>课程名称</th>
+                    <th>学分</th>
+                    <th>学时</th>
+                    <th>授课教师</th>
+                    <th>上课时间</th>
+                    <th>教室</th>
+                    <th>选课情况</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                <tr>
+                    <td>{{ course.course_code }}</td>
+                    <td>{{ course.course_name }}</td>
+                    <td>{{ course.credits }}</td>
+                    <td>{{ course.hours }}</td>
+                    <td>{{ course.teacher_name }}</td>
+                    <td>{{ course.time_slot }}</td>
+                    <td>{{ course.classroom }}</td>
+                    <td>
+                        {% if course.is_full %}
+                        <span class="badge badge-danger">已满 {{ course.current_students }}/{{ course.max_students }}</span>
+                        {% else %}
+                        <span class="badge badge-success">可选 {{ course.current_students }}/{{ course.max_students }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if course.is_enrolled %}
+                        <span class="badge badge-info">已选</span>
+                        {% elif course.is_full %}
+                        <button class="btn btn-sm btn-secondary" disabled>已满</button>
+                        {% else %}
+                        <form method="POST" action="{{ url_for('student.enroll', offering_id=course.offering_id) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-sm btn-primary" onclick="return confirm('确定要选修这门课程吗？')">选课</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <h3>暂无可选课程</h3>
+        <p>当前学期暂无可选课程，请稍后再试或联系管理员。</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

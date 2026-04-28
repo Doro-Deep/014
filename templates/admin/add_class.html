@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}添加班级 - 大学生选课管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>添加班级</h1>
+    <p>添加新的班级信息</p>
+</div>
+
+<div class="card" style="max-width: 600px;">
+    <form method="POST" action="{{ url_for('admin.add_class') }}">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="class_code">班级代码 <span style="color: red;">*</span></label>
+                <input type="text" id="class_code" name="class_code" required placeholder="例如：CS202101">
+            </div>
+            <div class="form-group">
+                <label for="class_name">班级名称 <span style="color: red;">*</span></label>
+                <input type="text" id="class_name" name="class_name" required placeholder="例如：计算机2101班">
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="major_id">所属专业 <span style="color: red;">*</span></label>
+                <select id="major_id" name="major_id" required>
+                    <option value="">请选择专业</option>
+                    {% for major in majors %}
+                    <option value="{{ major.id }}">{{ major.major_code }} - {{ major.major_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="grade">年级 <span style="color: red;">*</span></label>
+                <input type="number" id="grade" name="grade" required placeholder="例如：2021" min="2000" max="2030">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">确认添加</button>
+            <a href="{{ url_for('admin.classes') }}" class="btn btn-secondary">取消</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
