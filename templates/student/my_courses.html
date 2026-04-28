@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}已选课程 - 大学生选课管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>已选课程</h1>
+    <p>查看您已选修的课程，总学分：{{ "%.1f"|format(total_credits) }} 学分</p>
+</div>
+
+{% if courses %}
+<div class="card">
+    <div class="card-header">
+        <h2>已选课程列表 ({{ courses|length }}门)</h2>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>课程代码</th>
+                    <th>课程名称</th>
+                    <th>学分</th>
+                    <th>学时</th>
+                    <th>授课教师</th>
+                    <th>上课时间</th>
+                    <th>教室</th>
+                    <th>学期</th>
+                    <th>选课时间</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                <tr>
+                    <td>{{ course.course_code }}</td>
+                    <td>{{ course.course_name }}</td>
+                    <td>{{ course.credits }}</td>
+                    <td>{{ course.hours }}</td>
+                    <td>{{ course.teacher_name }}</td>
+                    <td>{{ course.time_slot }}</td>
+                    <td>{{ course.classroom }}</td>
+                    <td>{{ course.semester }}</td>
+                    <td>{{ course.enrollment_time.strftime('%Y-%m-%d %H:%M') if course.enrollment_time else '-' }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('student.drop', offering_id=course.offering_id) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('确定要退选这门课程吗？退选后需要重新选课。')">退课</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <h3>暂无已选课程</h3>
+        <p>您还没有选修任何课程，快去<a href="{{ url_for('student.courses') }}">选课中心</a>看看吧！</p>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <h2>选课须知</h2>
+    </div>
+    <div style="color: #666; line-height: 1.8;">
+        <ul style="padding-left: 20px;">
+            <li>请在规定的选课时间内完成选课操作</li>
+            <li>选课成功后，可在"我的课表"中查看详细安排</li>
+            <li>退课操作请谨慎，退课后需要重新选课</li>
+            <li>如有疑问，请联系教务处或辅导员</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

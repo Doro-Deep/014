@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}添加专业 - 大学生选课管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>添加专业</h1>
+    <p>添加新的专业信息</p>
+</div>
+
+<div class="card" style="max-width: 600px;">
+    <form method="POST" action="{{ url_for('admin.add_major') }}">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="major_code">专业代码 <span style="color: red;">*</span></label>
+                <input type="text" id="major_code" name="major_code" required placeholder="例如：CS">
+            </div>
+            <div class="form-group">
+                <label for="major_name">专业名称 <span style="color: red;">*</span></label>
+                <input type="text" id="major_name" name="major_name" required placeholder="例如：计算机科学与技术">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="description">专业描述</label>
+            <textarea id="description" name="description" placeholder="请输入专业描述信息..."></textarea>
+        </div>
+        
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">确认添加</button>
+            <a href="{{ url_for('admin.majors') }}" class="btn btn-secondary">取消</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}教师管理 - 大学生选课管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>教师管理</h1>
+    <p>管理系统中的教师信息</p>
+</div>
+
+{% if teachers %}
+<div class="card">
+    <div class="card-header">
+        <h2>教师列表 ({{ teachers|length }}人)</h2>
+        <a href="{{ url_for('admin.add_teacher') }}" class="btn btn-primary btn-sm">添加教师</a>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>工号</th>
+                    <th>姓名</th>
+                    <th>用户名</th>
+                    <th>职称</th>
+                    <th>院系</th>
+                    <th>性别</th>
+                    <th>电话</th>
+                    <th>邮箱</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for teacher in teachers %}
+                <tr>
+                    <td>{{ teacher.teacher_id }}</td>
+                    <td>{{ teacher.name }}</td>
+                    <td>{{ teacher.username }}</td>
+                    <td>{{ teacher.title }}</td>
+                    <td>{{ teacher.department }}</td>
+                    <td>{{ teacher.gender }}</td>
+                    <td>{{ teacher.phone or '-' }}</td>
+                    <td>{{ teacher.email or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <h3>暂无教师信息</h3>
+        <p>系统中还没有添加任何教师，快去<a href="{{ url_for('admin.add_teacher') }}">添加教师</a>吧！</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

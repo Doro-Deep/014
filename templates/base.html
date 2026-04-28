@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}大学生选课管理系统{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <nav class="navbar">
+        <div class="container">
+            <a href="{{ url_for('main.index') }}" class="navbar-brand">大学生选课管理系统</a>
+            <ul class="navbar-menu">
+                {% if current_user.role == 'student' %}
+                <li><a href="{{ url_for('student.dashboard') }}" class="{% if request.endpoint == 'student.dashboard' %}active{% endif %}">首页</a></li>
+                <li><a href="{{ url_for('student.courses') }}" class="{% if request.endpoint == 'student.courses' %}active{% endif %}">课程列表</a></li>
+                <li><a href="{{ url_for('student.my_courses') }}" class="{% if request.endpoint == 'student.my_courses' %}active{% endif %}">已选课程</a></li>
+                <li><a href="{{ url_for('student.schedule') }}" class="{% if request.endpoint == 'student.schedule' %}active{% endif %}">我的课表</a></li>
+                {% elif current_user.role == 'teacher' %}
+                <li><a href="{{ url_for('teacher.dashboard') }}" class="{% if request.endpoint == 'teacher.dashboard' %}active{% endif %}">首页</a></li>
+                <li><a href="{{ url_for('teacher.courses') }}" class="{% if request.endpoint == 'teacher.courses' %}active{% endif %}">我的课程</a></li>
+                <li><a href="{{ url_for('teacher.add_course') }}" class="{% if request.endpoint == 'teacher.add_course' %}active{% endif %}">添加课程</a></li>
+                {% elif current_user.role == 'admin' %}
+                <li><a href="{{ url_for('admin.dashboard') }}" class="{% if request.endpoint == 'admin.dashboard' %}active{% endif %}">首页</a></li>
+                <li><a href="{{ url_for('admin.majors') }}" class="{% if request.endpoint == 'admin.majors' %}active{% endif %}">专业管理</a></li>
+                <li><a href="{{ url_for('admin.classes') }}" class="{% if request.endpoint == 'admin.classes' %}active{% endif %}">班级管理</a></li>
+                <li><a href="{{ url_for('admin.courses') }}" class="{% if request.endpoint == 'admin.courses' %}active{% endif %}">课程管理</a></li>
+                <li><a href="{{ url_for('admin.students') }}" class="{% if request.endpoint == 'admin.students' %}active{% endif %}">学生管理</a></li>
+                <li><a href="{{ url_for('admin.teachers') }}" class="{% if request.endpoint == 'admin.teachers' %}active{% endif %}">教师管理</a></li>
+                {% endif %}
+            </ul>
+            <div class="user-info">
+                <span class="username">欢迎，{{ current_user.name }}</span>
+                <a href="{{ url_for('auth.change_password') }}" class="btn btn-sm btn-secondary">修改密码</a>
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-sm btn-danger">退出</a>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+    
+    <main class="main-content">
+        <div class="container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+    
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 大学生选课管理系统 - 课程设计项目</p>
+        </div>
+    </footer>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

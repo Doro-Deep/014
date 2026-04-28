@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}添加课程 - 大学生选课管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>添加课程</h1>
+    <p>添加新的课程信息</p>
+</div>
+
+<div class="card" style="max-width: 600px;">
+    <form method="POST" action="{{ url_for('admin.add_course') }}">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="course_code">课程代码 <span style="color: red;">*</span></label>
+                <input type="text" id="course_code" name="course_code" required placeholder="例如：CS101">
+            </div>
+            <div class="form-group">
+                <label for="course_name">课程名称 <span style="color: red;">*</span></label>
+                <input type="text" id="course_name" name="course_name" required placeholder="例如：高等数学">
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="credits">学分 <span style="color: red;">*</span></label>
+                <input type="number" id="credits" name="credits" required step="0.5" min="0.5" max="10" placeholder="例如：3.0">
+            </div>
+            <div class="form-group">
+                <label for="hours">学时 <span style="color: red;">*</span></label>
+                <input type="number" id="hours" name="hours" required min="1" max="200" placeholder="例如：48">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="description">课程描述</label>
+            <textarea id="description" name="description" placeholder="请输入课程描述信息..."></textarea>
+        </div>
+        
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">确认添加</button>
+            <a href="{{ url_for('admin.courses') }}" class="btn btn-secondary">取消</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

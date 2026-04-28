@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}选课学生名单 - 大学生选课管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>选课学生名单</h1>
+    <p>{{ course.course_name }} ({{ offering.semester }}) - {{ students|length }} 名学生</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>课程信息</h2>
+    </div>
+    <div class="form-row">
+        <div class="form-group">
+            <label>课程代码</label>
+            <input type="text" value="{{ course.course_code }}" readonly class="form-control">
+        </div>
+        <div class="form-group">
+            <label>课程名称</label>
+            <input type="text" value="{{ course.course_name }}" readonly class="form-control">
+        </div>
+        <div class="form-group">
+            <label>学分</label>
+            <input type="text" value="{{ course.credits }}" readonly class="form-control">
+        </div>
+        <div class="form-group">
+            <label>学时</label>
+            <input type="text" value="{{ course.hours }}" readonly class="form-control">
+        </div>
+        <div class="form-group">
+            <label>上课时间</label>
+            <input type="text" value="{{ offering.time_slot }}" readonly class="form-control">
+        </div>
+        <div class="form-group">
+            <label>教室</label>
+            <input type="text" value="{{ offering.classroom }}" readonly class="form-control">
+        </div>
+    </div>
+</div>
+
+{% if students %}
+<div class="card">
+    <div class="card-header">
+        <h2>选课学生列表 ({{ students|length }}人)</h2>
+        <a href="{{ url_for('teacher.courses') }}" class="btn btn-secondary btn-sm">返回课程列表</a>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>序号</th>
+                    <th>学号</th>
+                    <th>姓名</th>
+                    <th>性别</th>
+                    <th>班级</th>
+                    <th>电话</th>
+                    <th>邮箱</th>
+                    <th>选课时间</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ student.student_id }}</td>
+                    <td>{{ student.name }}</td>
+                    <td>{{ student.gender }}</td>
+                    <td>{{ student.class_name }}</td>
+                    <td>{{ student.phone or '-' }}</td>
+                    <td>{{ student.email or '-' }}</td>
+                    <td>{{ student.enrollment_time.strftime('%Y-%m-%d %H:%M') if student.enrollment_time else '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <h3>暂无学生选课</h3>
+        <p>该课程目前还没有学生选课。</p>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div style="display: flex; gap: 15px;">
+        <a href="{{ url_for('teacher.courses') }}" class="btn btn-secondary">返回课程列表</a>
+        <a href="{{ url_for('teacher.edit_course', offering_id=offering.id) }}" class="btn btn-primary">编辑课程信息</a>
+    </div>
+</div>
+{% endblock %}
