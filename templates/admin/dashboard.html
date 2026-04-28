@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}管理员首页 - 大学生选课管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>管理员控制台</h1>
+    <p>欢迎使用大学生选课管理系统 - 系统管理中心</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ total_students }}</div>
+        <div class="stat-label">学生总数</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ total_teachers }}</div>
+        <div class="stat-label">教师总数</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ total_courses }}</div>
+        <div class="stat-label">课程总数</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ total_majors }}</div>
+        <div class="stat-label">专业总数</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ total_classes }}</div>
+        <div class="stat-label">班级总数</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ total_offerings }}</div>
+        <div class="stat-label">开课总数</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>最近选课记录</h2>
+    </div>
+    {% if recent_enrollments %}
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>学生姓名</th>
+                    <th>学号</th>
+                    <th>课程名称</th>
+                    <th>状态</th>
+                    <th>选课时间</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for enrollment in recent_enrollments %}
+                <tr>
+                    <td>{{ enrollment.student_name }}</td>
+                    <td>{{ enrollment.student_id }}</td>
+                    <td>{{ enrollment.course_name }}</td>
+                    <td>
+                        {% if enrollment.status == 'active' %}
+                        <span class="badge badge-success">已选</span>
+                        {% else %}
+                        <span class="badge badge-danger">已退</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ enrollment.enrollment_time.strftime('%Y-%m-%d %H:%M') if enrollment.enrollment_time else '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>暂无选课记录</h3>
+        <p>系统中暂无选课记录。</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>快捷操作</h2>
+    </div>
+    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+        <a href="{{ url_for('admin.majors') }}" class="btn btn-primary">专业管理</a>
+        <a href="{{ url_for('admin.classes') }}" class="btn btn-info">班级管理</a>
+        <a href="{{ url_for('admin.courses') }}" class="btn btn-success">课程管理</a>
+        <a href="{{ url_for('admin.students') }}" class="btn btn-warning">学生管理</a>
+        <a href="{{ url_for('admin.teachers') }}" class="btn btn-danger">教师管理</a>
+        <a href="{{ url_for('auth.change_password') }}" class="btn btn-secondary">修改密码</a>
+    </div>
+</div>
+{% endblock %}

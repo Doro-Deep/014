@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}教师首页 - 大学生选课管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>欢迎回来，{{ current_user.name }}</h1>
+    <p>工号：{{ teacher_info.teacher_id }} | 职称：{{ teacher_info.title }} | 院系：{{ teacher_info.department }}</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ courses|length }}</div>
+        <div class="stat-label">开设课程</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ total_students }}</div>
+        <div class="stat-label">选课学生</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ teacher_info.gender }}</div>
+        <div class="stat-label">性别</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>个人信息</h2>
+    </div>
+    <div class="form-row">
+        <div class="form-group">
+            <label>姓名</label>
+            <input type="text" value="{{ current_user.name }}" readonly class="form-control">
+        </div>
+        <div class="form-group">
+            <label>工号</label>
+            <input type="text" value="{{ teacher_info.teacher_id }}" readonly class="form-control">
+        </div>
+        <div class="form-group">
+            <label>职称</label>
+            <input type="text" value="{{ teacher_info.title }}" readonly class="form-control">
+        </div>
+        <div class="form-group">
+            <label>院系</label>
+            <input type="text" value="{{ teacher_info.department }}" readonly class="form-control">
+        </div>
+        {% if teacher_info.phone %}
+        <div class="form-group">
+            <label>电话</label>
+            <input type="text" value="{{ teacher_info.phone }}" readonly class="form-control">
+        </div>
+        {% endif %}
+        {% if teacher_info.email %}
+        <div class="form-group">
+            <label>邮箱</label>
+            <input type="text" value="{{ teacher_info.email }}" readonly class="form-control">
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>我的课程</h2>
+        <a href="{{ url_for('teacher.courses') }}" class="btn btn-info btn-sm">查看全部</a>
+    </div>
+    {% if courses %}
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>课程代码</th>
+                    <th>课程名称</th>
+                    <th>学分</th>
+                    <th>学时</th>
+                    <th>学期</th>
+                    <th>上课时间</th>
+                    <th>教室</th>
+                    <th>选课人数</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in courses[:5] %}
+                <tr>
+                    <td>{{ course.course_code }}</td>
+                    <td>{{ course.course_name }}</td>
+                    <td>{{ course.credits }}</td>
+                    <td>{{ course.hours }}</td>
+                    <td>{{ course.semester }}</td>
+                    <td>{{ course.time_slot }}</td>
+                    <td>{{ course.classroom }}</td>
+                    <td>{{ course.current_students }}/{{ course.max_students }}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{{ url_for('teacher.course_students', offering_id=course.offering_id) }}" class="btn btn-sm btn-info">学生名单</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>暂无开课记录</h3>
+        <p>您还没有开设任何课程，快去<a href="{{ url_for('teacher.add_course') }}">添加课程</a>吧！</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>快捷操作</h2>
+    </div>
+    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+        <a href="{{ url_for('teacher.courses') }}" class="btn btn-primary">我的课程</a>
+        <a href="{{ url_for('teacher.add_course') }}" class="btn btn-success">添加课程</a>
+        <a href="{{ url_for('auth.change_password') }}" class="btn btn-secondary">修改密码</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}学生首页 - 大学生选课管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>欢迎回来，{{ current_user.name }}</h1>
+    <p>学号：{{ student_info.student_id }} | 班级：{{ class_info.class_name }} | 专业：{{ major_info.major_name }}</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ courses|length if courses else 0 }}</div>
+        <div class="stat-label">已选课程</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ "%.1f"|format(total_credits) }}</div>
+        <div class="stat-label">已选学分</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ student_info.gender }}</div>
+        <div class="stat-label">性别</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>个人信息</h2>
+    </div>
+    <div class="form-row">
+        <div class="form-group">
+            <label>姓名</label>
+            <input type="text" value="{{ current_user.name }}" readonly class="form-control">
+        </div>
+        <div class="form-group">
+            <label>学号</label>
+            <input type="text" value="{{ student_info.student_id }}" readonly class="form-control">
+        </div>
+        <div class="form-group">
+            <label>班级</label>
+            <input type="text" value="{{ class_info.class_name }}" readonly class="form-control">
+        </div>
+        <div class="form-group">
+            <label>专业</label>
+            <input type="text" value="{{ major_info.major_name }}" readonly class="form-control">
+        </div>
+        {% if student_info.phone %}
+        <div class="form-group">
+            <label>电话</label>
+            <input type="text" value="{{ student_info.phone }}" readonly class="form-control">
+        </div>
+        {% endif %}
+        {% if student_info.email %}
+        <div class="form-group">
+            <label>邮箱</label>
+            <input type="text" value="{{ student_info.email }}" readonly class="form-control">
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>已选课程</h2>
+        <a href="{{ url_for('student.my_courses') }}" class="btn btn-info btn-sm">查看全部</a>
+    </div>
+    {% if enrolled_courses %}
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>课程代码</th>
+                    <th>课程名称</th>
+                    <th>学分</th>
+                    <th>授课教师</th>
+                    <th>上课时间</th>
+                    <th>教室</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in enrolled_courses[:5] %}
+                <tr>
+                    <td>{{ course.course_code }}</td>
+                    <td>{{ course.course_name }}</td>
+                    <td>{{ course.credits }}</td>
+                    <td>{{ course.teacher_name }}</td>
+                    <td>{{ course.time_slot }}</td>
+                    <td>{{ course.classroom }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>暂无已选课程</h3>
+        <p>您还没有选修任何课程，快去<a href="{{ url_for('student.courses') }}">选课中心</a>看看吧！</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>快捷操作</h2>
+    </div>
+    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+        <a href="{{ url_for('student.courses') }}" class="btn btn-primary">浏览课程</a>
+        <a href="{{ url_for('student.my_courses') }}" class="btn btn-info">我的课程</a>
+        <a href="{{ url_for('student.schedule') }}" class="btn btn-success">查看课表</a>
+        <a href="{{ url_for('auth.change_password') }}" class="btn btn-secondary">修改密码</a>
+    </div>
+</div>
+{% endblock %}

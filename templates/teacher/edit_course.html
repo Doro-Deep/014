@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}编辑课程 - 大学生选课管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>编辑课程</h1>
+    <p>{{ course.course_name }} ({{ course.course_code }})</p>
+</div>
+
+<div class="card" style="max-width: 800px;">
+    <form method="POST" action="{{ url_for('teacher.edit_course', offering_id=offering.id) }}">
+        <div class="form-row">
+            <div class="form-group">
+                <label>课程代码</label>
+                <input type="text" value="{{ course.course_code }}" readonly class="form-control">
+            </div>
+            <div class="form-group">
+                <label>课程名称</label>
+                <input type="text" value="{{ course.course_name }}" readonly class="form-control">
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label>学分</label>
+                <input type="text" value="{{ course.credits }}" readonly class="form-control">
+            </div>
+            <div class="form-group">
+                <label>学时</label>
+                <input type="text" value="{{ course.hours }}" readonly class="form-control">
+            </div>
+            <div class="form-group">
+                <label>学期</label>
+                <input type="text" value="{{ offering.semester }}" readonly class="form-control">
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="max_students">最大选课人数</label>
+                <input type="number" id="max_students" name="max_students" value="{{ offering.max_students }}" min="1" max="200">
+                <small style="color: #666;">当前已选：{{ offering.current_students }} 人</small>
+            </div>
+            <div class="form-group">
+                <label for="classroom">教室</label>
+                <input type="text" id="classroom" name="classroom" value="{{ offering.classroom }}" placeholder="例如：教学楼A101">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="time_slot">上课时间</label>
+            <input type="text" id="time_slot" name="time_slot" value="{{ offering.time_slot }}" placeholder="例如：周一第1-2节,周三第3-4节">
+            <small style="color: #666;">格式说明：星期+第X-Y节，多个时间段用逗号分隔</small>
+        </div>
+        
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">保存修改</button>
+            <a href="{{ url_for('teacher.courses') }}" class="btn btn-secondary">取消</a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>上课时间格式说明</h2>
+    </div>
+    <div style="color: #666; line-height: 1.8;">
+        <p><strong>时间格式示例：</strong></p>
+        <ul style="padding-left: 20px;">
+            <li>单节课：<code>周一第1-2节</code></li>
+            <li>多节课：<code>周一第1-2节,周三第3-4节</code></li>
+            <li>完整示例：<code>周一第1-2节,周三第3-4节,周五第5-6节</code></li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
